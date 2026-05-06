@@ -1,0 +1,109 @@
+schema: '2.0'
+stages:
+  parse_words:
+    cmd: "python src/parse_words.py --raw_dir data --metadata_file metadata_RUFR.csv
+      --corr_file RUFRcorr.csv --word_tier 1 --min_reps_per_spk 2 --min_spk_per_word
+      2 --output outputs/table_words.csv\n"
+    deps:
+    - path: data
+      hash: md5
+      md5: 36144d653156032b457d19e9c8c9ab3e.dir
+      size: 738309514
+      nfiles: 5930
+    - path: src/parse_words.py
+      hash: md5
+      md5: da174376a6b206c04620050335f324fe
+      size: 6556
+    params:
+      params.yaml:
+        data.corr_file: RUFRcorr.csv
+        data.metadata_file: metadata_RUFR.csv
+        data.raw_dir: data
+        data.word_tier: 1
+        extract.min_repetitions_per_speaker: 2
+        extract.min_speakers_per_word: 2
+    outs:
+    - path: outputs/table_words.csv
+      hash: md5
+      md5: 29fec316136902ce979da4150ea7dd2d
+      size: 201962
+  extract_words:
+    cmd: "python src/extract_words.py --table outputs/table_words.csv --output outputs/features_words_float32.npz
+      --model facebook/wav2vec2-large-xlsr-53 --layer 12 --device cuda\n"
+    deps:
+    - path: outputs/table_words.csv
+      hash: md5
+      md5: 29fec316136902ce979da4150ea7dd2d
+      size: 201962
+    - path: src/extract_words.py
+      hash: md5
+      md5: b5fcfc28fe923b76a0a36ccda9f7e177
+      size: 3070
+    params:
+      params.yaml:
+        extract.layer: 12
+        extract.model: facebook/wav2vec2-large-xlsr-53
+    outs:
+    - path: outputs/features_words_float32.npz
+      hash: md5
+      md5: ddd45f8b552a7085c5bcaf1ceb6a6196
+      size: 5714566
+  convert_precision:
+    cmd: "python src/convert_precision.py --input outputs/features_words_float32.npz
+      --output-dir outputs/precisions\n"
+    deps:
+    - path: outputs/features_words_float32.npz
+      hash: md5
+      md5: ddd45f8b552a7085c5bcaf1ceb6a6196
+      size: 5714566
+    - path: src/convert_precision.py
+      hash: md5
+      md5: 308eb18e4afe47cf68a6d58f80ba0408
+      size: 1497
+    outs:
+    - path: outputs/precisions
+      hash: md5
+      md5: 4065580edfaeb45ebabc33d0cdc47db3.dir
+      size: 21462796
+      nfiles: 4
+  compute_distances:
+    cmd: "python src/compute_distances.py --table outputs/table_words.csv --precisions-dir
+      outputs/precisions --output-dir outputs/distances\n"
+    deps:
+    - path: outputs/precisions
+      hash: md5
+      md5: 4065580edfaeb45ebabc33d0cdc47db3.dir
+      size: 21462796
+      nfiles: 4
+    - path: outputs/table_words.csv
+      hash: md5
+      md5: 29fec316136902ce979da4150ea7dd2d
+      size: 201962
+    - path: src/compute_distances.py
+      hash: md5
+      md5: 205c2120f721f8204a9edfbb73d1e700
+      size: 3125
+    outs:
+    - path: outputs/distances
+      hash: md5
+      md5: 8cb80f45f7bba7c75065b8129d3abb66.dir
+      size: 12920364
+      nfiles: 2
+  visualise:
+    cmd: "python src/visualise.py --distances-dir outputs/distances --output-dir outputs/figures\n"
+    deps:
+    - path: outputs/distances
+      hash: md5
+      md5: 8cb80f45f7bba7c75065b8129d3abb66.dir
+      size: 12920364
+      nfiles: 2
+    - path: src/visualise.py
+      hash: md5
+      md5: 5c216a0dfaeb301750f0c37ed10095d7
+      size: 2243
+    outs:
+    - path: outputs/figures
+      hash: md5
+      md5: 4f8397301a65b5fcf1e5c46a7cbc9867.dir
+      size: 248790
+      nfiles: 3

@@ -1,0 +1,21 @@
+data:
+  raw_dir: "data"
+  metadata_file: "metadata_RUFR.csv"
+  corr_file: "RUFRcorr.csv"
+  word_tier: 1
+
+extract:
+  model: "facebook/wav2vec2-large-xlsr-53"
+  layer: 12
+  device: "cuda"
+  min_repetitions_per_speaker: 2
+  min_speakers_per_word: 2
+
+distance:
+  metric: "cosine"
+
+precisions:
+  - float64
+  - float32
+  - float16
+  - int8

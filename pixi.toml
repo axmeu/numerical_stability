@@ -1,0 +1,32 @@
+[workspace]
+name = "numerical_stability"
+channels = ["conda-forge", "pytorch", "nvidia"]
+platforms = ["linux-64"]
+
+[tasks]
+parse = "python src/parse_words.py"
+extract = "python src/extract_words.py"
+convert = "python src/convert_precision.py"
+distances = "python src/compute_distances.py"
+visualise = "python src/visualise.py"
+repro = "dvc repro"
+
+[dependencies]
+python = ">=3.11"
+pytorch = {version = "2.5.*", channel = "pytorch"}
+torchaudio = {version = "*", channel = "pytorch"}
+pytorch-cuda = {version = "12.4.*", channel = "pytorch"}
+pandas = ">=2.0"
+numpy = "*"
+scipy = "*"
+matplotlib = "*"
+seaborn = "*"
+tqdm = "*"
+dvc = ">=3.67.1,<4"
+resampy = ">=0.4.3,<0.5"
+ipykernel = ">=7.2.0,<8"
+
+[pypi-dependencies]
+transformers = "*"
+soundfile = "*"
+praat-parselmouth = "*"

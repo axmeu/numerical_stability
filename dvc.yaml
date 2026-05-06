@@ -1,0 +1,75 @@
+stages:
+  parse_words:
+    cmd: >
+      python src/parse_words.py
+      --raw_dir ${data.raw_dir}
+      --metadata_file ${data.metadata_file}
+      --corr_file ${data.corr_file}
+      --word_tier ${data.word_tier}
+      --min_reps_per_spk ${extract.min_repetitions_per_speaker}
+      --min_spk_per_word ${extract.min_speakers_per_word}
+      --output outputs/table_words.csv
+    deps:
+      - src/parse_words.py
+      - data
+    params:
+      - data.raw_dir
+      - data.metadata_file
+      - data.corr_file
+      - data.word_tier
+      - extract.min_repetitions_per_speaker
+      - extract.min_speakers_per_word
+    outs:
+      - outputs/table_words.csv
+
+  extract_words:
+    cmd: >
+      python src/extract_words.py
+      --table outputs/table_words.csv
+      --output outputs/features_words_float32.npz
+      --model ${extract.model}
+      --layer ${extract.layer}
+      --device ${extract.device}
+    deps:
+      - src/extract_words.py
+      - outputs/table_words.csv
+    params:
+      - extract.model
+      - extract.layer
+    outs:
+      - outputs/features_words_float32.npz
+
+  convert_precision:
+    cmd: >
+      python src/convert_precision.py
+      --input outputs/features_words_float32.npz
+      --output-dir outputs/precisions
+    deps:
+      - src/convert_precision.py
+      - outputs/features_words_float32.npz
+    outs:
+      - outputs/precisions
+
+  compute_distances:
+    cmd: >
+      python src/compute_distances.py
+      --table outputs/table_words.csv
+      --precisions-dir outputs/precisions
+      --output-dir outputs/distances
+    deps:
+      - src/compute_distances.py
+      - outputs/precisions
+      - outputs/table_words.csv
+    outs:
+      - outputs/distances
+
+  visualise:
+    cmd: >
+      python src/visualise.py
+      --distances-dir outputs/distances
+      --output-dir outputs/figures
+    deps:
+      - src/visualise.py
+      - outputs/distances
+    outs:
+      - outputs/figures
